@@ -1,0 +1,13 @@
+_BASE_: "../no/zy_Base-ResNet-cytodark0.yaml"
+MODEL:
+  WEIGHTS: "detectron2://ImageNetPretrained/MSRA/R-50.pkl"
+#  WEIGHTS: "output_channel/AUG-R-50-BiFPN-10800/model_final.pth"
+  RESNETS:
+    DEPTH: 50
+SOLVER:
+  BASE_LR: 0.001         # 0.01
+  STEPS: (21000,25000)             # (210000, 250000)
+  MAX_ITER: 27000       # 270000
+  WARMUP_FACTOR: 0.001      # warmup_factor
+  WARMUP_ITERS: 1000        # warmup_iters
+OUTPUT_DIR: "output_cytodark0/R-50-FPN-27000-res4"

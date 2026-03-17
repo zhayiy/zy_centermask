@@ -1,0 +1,54 @@
+DATALOADER:
+  NUM_WORKERS: 0                                    # ADD
+MODEL:
+  META_ARCHITECTURE: "GeneralizedRCNN"
+  BACKBONE:
+    FREEZE_AT: 2                                    # ADD
+    NAME: "build_fcos_resnet_fpn_backbone"
+  RESNETS:
+    STRIDE_IN_1X1: true     # ADD
+    OUT_FEATURES: ["res3", "res4"]
+  FPN:
+    IN_FEATURES: ["res3", "res4"]
+  PROPOSAL_GENERATOR:
+    NAME: "FCOS"
+  FCOS:
+    POST_NMS_TOPK_TEST: 1500                         # ADD
+    POST_NMS_TOPK_TRAIN: 1500
+    NUM_CLASSES: 1                                  # ADD
+    TOP_LEVELS: 0                                   # ADD  0,1,2
+    IN_FEATURES: ["p3", "p4"]                 # ADD
+#    INFERENCE_TH_TEST: 0.2                         # ADD   0.05
+#    INFERENCE_TH_TRAIN: 0.1                        # ADD  0.05
+#    NMS_TH: 0.5                                     # ADD 0.6
+#    SIZES_OF_INTEREST: [32,64,128,256]                          # ADD  #[64, 128, 256, 512]
+    SIZES_OF_INTEREST: [64, 128, 256]
+
+  PIXEL_MEAN: [187.4443, 190.4556, 220.6269]           # ADD
+  MASK_ON: True
+  MASKIOU_ON: True
+  ROI_HEADS:
+    NAME: "CenterROIHeads"
+    NUM_CLASSES: 1                                  # ADD
+    IN_FEATURES: ["p3", "p4"]
+#    IOU_THRESHOLDS:
+#      - 0.5                             # ADD
+#    NMS_THRESH_TEST: 0.5                            # ADD
+#    SCORE_THRESH_TEST: 0.2                          # ADD
+  ROI_MASK_HEAD:
+    NAME: "SpatialAttentionMaskHead"
+    ASSIGN_CRITERION: "ratio"
+    NUM_CONV: 4
+#    POOLER_RESOLUTION: 20          # 14 ADD
+DATASETS:
+  TRAIN: ("train",)
+  TEST: ("test",)
+SOLVER:
+  IMS_PER_BATCH: 4    # 16
+INPUT:
+  FORMAT: RGB # BGR                               # ADD
+  MAX_SIZE_TRAIN: 512                            # ADD
+  MAX_SIZE_TEST: 512                             # ADD
+  MIN_SIZE_TRAIN: (256, )
+  MIN_SIZE_TEST: 256                              # ADD
+VERSION: 2                                        # ADD

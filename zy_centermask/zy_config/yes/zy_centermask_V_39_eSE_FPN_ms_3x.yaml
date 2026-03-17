@@ -1,0 +1,10 @@
+_BASE_: "../no/zy_Base-CenterMask-VoVNet.yaml"
+MODEL:
+#  WEIGHTS: "https://www.dropbox.com/s/q98pypf96rhtd8y/vovnet39_ese_detectron2.pth?dl=1"
+  VOVNET:
+    CONV_BODY : "V-39-eSE"
+SOLVER:
+  BASE_LR: 0.001         # 0.01
+  STEPS: (210, 250)                       #  (210000, 250000)
+  MAX_ITER: 270                                  # 270000
+OUTPUT_DIR: "output_channel/AUG-V-39-CBAM-FPN-270"

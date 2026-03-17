@@ -1,0 +1,234 @@
+#from detectron2.config import get_cfg
+#直接使用cfg = get_cfg()得到的默认参数
+#
+#detectron2版本：0.6
+#PyTorch版本：2.5.1+cu124
+#CUDA是否可用：True
+
+CUDNN_BENCHMARK: False								# cudnn_benchmark
+
+DATALOADER:											# dataloader
+  ASPECT_RATIO_GROUPING: True						  # aspect_ratio_grouping   # 按图片长宽比分组，减少padding（提升效率）
+  FILTER_EMPTY_ANNOTATIONS: True					  # filter_empty_annotations # 过滤无标注的图片（你日志中过滤了4张空标注图）
+  NUM_WORKERS: 4									  # num_workers             # 数据加载进程数（Windows必须设0，你已解决）
+  REPEAT_SQRT: True									  # repeat_sqrt              # 对小样本类别按√n重复采样（平衡类别分布）
+  REPEAT_THRESHOLD: 0.0								  # repeat_threshold        # 采样重复阈值（0表示无限制）
+  SAMPLER_TRAIN: TrainingSampler					  # sampler_train:        # 训练采样器（随机采样，适合小数据集）
+
+DATASETS:											  # datasets
+  PRECOMPUTED_PROPOSAL_TOPK_TEST: 1000			  # precomputed_proposal_topk_test  # 测试时预计算候选框数量（FCOS不用，无效）
+  PRECOMPUTED_PROPOSAL_TOPK_TRAIN: 2000		      # precomputed_proposal_topk_train # 训练时预计算候选框数量（FCOS不用，无效）
+  PROPOSAL_FILES_TEST: ()()						  # proposal_files_test             # 测试集预计算候选框文件（空表示实时生成）
+  PROPOSAL_FILES_TRAIN: ()						  # proposal_files_train            # 训练集预计算候选框文件（空表示实时生成）
+  TEST: ()						                  # test
+  TRAIN: ()						                  # train
+
+FLOAT32_PRECISION: 				# float32_precision
+
+GLOBAL:							# global
+  HACK: 1.0						  # hack
+
+INPUT:							# input
+  CROP:							  # crop          # 随机裁剪配置（你已禁用）
+    ENABLED: False				    # enabled
+    SIZE: [0.9, 0.9]			    # size        #  裁剪尺寸为原图的90%
+    TYPE: relative_range		    # type        # 相对尺寸裁剪
+  FORMAT: BGR					  # format         # 图片格式（OpenCV默认BGR，和PyTorch的RGB对应）
+  MASK_FORMAT: polygon			  # mask_format     # 掩码格式（polygon=多边形，适合实例分割）
+  MAX_SIZE_TEST: 1333			  # max_size_test   # 测试时图片最大尺寸
+  MAX_SIZE_TRAIN: 1333			  # max_size_train # 训练时图片最大尺寸
+  MIN_SIZE_TEST: 800			  # min_size_test   # 测试时图片最短边尺寸
+  MIN_SIZE_TRAIN: (800,)                               # 训练时最短边随机选（多尺度训练）
+  MIN_SIZE_TRAIN_SAMPLING: choice			# min_size_train_sampling # 多尺度采样方式（choice=随机选一个）
+  RANDOM_FLIP: horizontal					# random_flip             # 随机水平翻转（数据增强，提升泛化性）
+
+MODEL:										# model
+  ANCHOR_GENERATOR:							  # aanchor_generator
+    ANGLES: [[-90, 0, 90]]					    # angles
+    ASPECT_RATIOS: [[0.5, 1.0, 2.0]]		    # aspect_ratios
+    NAME: DefaultAnchorGenerator			    # name
+    OFFSET: 0.0								    # offset
+    SIZES: [[32, 64, 128, 256, 512]]		    # sizes
+  BACKBONE:								      # backbone
+    FREEZE_AT: 2							    # freeze_at
+    NAME: build_resnet_backbone				    # name
+  DEVICE: cuda								  # device
+  FPN:										  # fpn
+    FUSE_TYPE: sum						        # fuse_type
+    IN_FEATURES: []							    # in_features
+    NORM: 									    # norm
+    OUT_CHANNELS: 256						    # out_channels
+  KEYPOINT_ON: False						  # keypoint_on
+  LOAD_PROPOSALS: False						  # load_proposals
+  MASK_ON: False							  # mask_on               # 启用实例分割（你需要检测+分割细胞核，必须设true）
+  META_ARCHITECTURE: GeneralizedRCNN		  # meta_architecture     # 基础架构（通用RCNN，支持检测+分割）
+  PANOPTIC_FPN:								  # panoptic_fpn
+    COMBINE:								    # combine
+      ENABLED: True							      # enabled
+      INSTANCES_CONFIDENCE_THRESH: 0.5		      # instances_confidence_thresh
+      OVERLAP_THRESH: 0.5					      # overlap_thresh
+      STUFF_AREA_LIMIT: 4096				      # stuff_area_limit
+    INSTANCE_LOSS_WEIGHT: 1.0				     # instance_loss_weight
+  PIXEL_MEAN: [103.53, 116.28, 123.675]		   # pixel_mean               # BGR格式均值（ImageNet预训练均值，无需改）
+  PIXEL_STD: [1.0, 1.0, 1.0]				# pixel_std                   # # 像素标准差（归一化用，无需改）
+  PROPOSAL_GENERATOR:						# proposal_generator
+    MIN_SIZE: 0								# min_size
+    NAME: RPN								# name
+  RESNETS:									# resnets
+    DEFORM_MODULATED: False					# deform_modulated
+    DEFORM_NUM_GROUPS: 1					# deform_num_groups
+    DEFORM_ON_PER_STAGE: [False, False, False, False]	  # deform_on_per_stage
+    DEPTH: 50					# depth
+    NORM: FrozenBN				# norm
+    NUM_GROUPS: 1				# num_groups
+    OUT_FEATURES: ['res4']		# out_features
+    RES2_OUT_CHANNELS: 256		# res2_out_channels
+    RES5_DILATION: 1			# stem_out_channels
+    STEM_OUT_CHANNELS: 64		# stride_in_1x1
+    STRIDE_IN_1X1: True			# width_per_group
+    WIDTH_PER_GROUP: 64			# width_per_group
+  RETINANET:				                # retinanet
+    BBOX_REG_LOSS_TYPE: smooth_l1			# bbox_reg_loss_type
+    BBOX_REG_WEIGHTS: (1.0, 1.0, 1.0, 1.0)  # bbox_reg_weights
+    FOCAL_LOSS_ALPHA: 0.25					# focal_loss_alpha
+    FOCAL_LOSS_GAMMA: 2.0					# focal_loss_gamma
+    IN_FEATURES: ['p3', 'p4', 'p5', 'p6', 'p7']			# in_features
+    IOU_LABELS: [0, -1, 1]                  # iou_labels
+    IOU_THRESHOLDS: [0.4, 0.5]              # iou_thresholds
+    NMS_THRESH_TEST: 0.5                    # nms_thresh_test
+    NORM:                                   # norm
+    NUM_CLASSES: 80              # num_classes
+    NUM_CONVS: 4                 # num_convs
+    PRIOR_PROB: 0.01             # prior_prob
+    SCORE_THRESH_TEST: 0.05       # score_thresh_test
+    SMOOTH_L1_LOSS_BETA: 0.1      # smooth_l1_loss_beta
+    TOPK_CANDIDATES_TEST: 1000    # topk_candidates_test
+  ROI_BOX_CASCADE_HEAD:           # roi_box_cascade_head
+    BBOX_REG_WEIGHTS: ((10.0, 10.0, 5.0, 5.0), (20.0, 20.0, 10.0, 10.0), (30.0, 30.0, 15.0, 15.0))  # bbox_reg_weights
+    IOUS: (0.5, 0.6, 0.7)       # ious
+  ROI_BOX_HEAD:                 # roi_box_head
+    BBOX_REG_LOSS_TYPE: smooth_l1   # bbox_reg_loss_type
+    BBOX_REG_LOSS_WEIGHT: 1.0       # bbox_reg_loss_weight
+    BBOX_REG_WEIGHTS: (10.0, 10.0, 5.0, 5.0)    # bbox_reg_weights
+    CLS_AGNOSTIC_BBOX_REG: False                # cls_agnostic_bbox_reg
+    CONV_DIM: 256                 # conv_dim
+    FC_DIM: 1024                  # fc_dim
+    FED_LOSS_FREQ_WEIGHT_POWER: 0.5     # fed_loss_freq_weight_power
+    FED_LOSS_NUM_CLASSES: 50            # fed_loss_num_classes
+    NAME:                     # name
+    NORM:                     # norm
+    NUM_CONV: 0               # num_conv
+    NUM_FC: 0                 # num_fc
+    POOLER_RESOLUTION: 14     # pooler_resolution
+    POOLER_SAMPLING_RATIO: 0  # pooler_sampling_ratio
+    POOLER_TYPE: ROIAlignV2   # pooler_type
+    SMOOTH_L1_BETA: 0.0       # smooth_l1_beta
+    TRAIN_ON_PRED_BOXES: False    # train_on_pred_boxes
+    USE_FED_LOSS: False       # use_fed_loss
+    USE_SIGMOID_CE: False     # use_sigmoid_ce
+  ROI_HEADS:                  # roi_heads
+    BATCH_SIZE_PER_IMAGE: 512   # batch_size_per_image
+    IN_FEATURES: ['res4']       # in_features
+    IOU_LABELS: [0, 1]        # iou_labels
+    IOU_THRESHOLDS: [0.5]     # iou_thresholds
+    NAME: Res5ROIHeads        # name
+    NMS_THRESH_TEST: 0.5      # nms_thresh_test
+    NUM_CLASSES: 80           # num_classes
+    POSITIVE_FRACTION: 0.25     # positive_fraction
+    PROPOSAL_APPEND_GT: True    # proposal_append_gt
+    SCORE_THRESH_TEST: 0.05     # score_thresh_test
+  ROI_KEYPOINT_HEAD:          # roi_keypoint_head
+    CONV_DIMS: (512, 512, 512, 512, 512, 512, 512, 512) # conv_dims
+    LOSS_WEIGHT: 1.0    # loss_weight
+    MIN_KEYPOINTS_PER_IMAGE: 1    # min_keypoints_per_image
+    NAME: KRCNNConvDeconvUpsampleHead   # name
+    NORMALIZE_LOSS_BY_VISIBLE_KEYPOINTS: True   # normalize_loss_by_visible_keypoints
+    NUM_KEYPOINTS: 17     # num_keypoints
+    POOLER_RESOLUTION: 14   # pooler_resolution
+    POOLER_SAMPLING_RATIO: 0    # pooler_samoling_ratio
+    POOLER_TYPE: ROIAlignV2     # pooler_type
+  ROI_MASK_HEAD:                # roi_mask_head
+    CLS_AGNOSTIC_MASK: False    # cls_agnostic_mask
+    CONV_DIM: 256               # conv_dim
+    NAME: MaskRCNNConvUpsampleHead    # name
+    NORM:                       # norm
+    NUM_CONV: 0                 # num_conv
+    POOLER_RESOLUTION: 14       # pooler_resolution
+    POOLER_SAMPLING_RATIO: 0    # pooler_sampling_ratio
+    POOLER_TYPE: ROIAlignV2     # pooler_type
+  RPN:                          # rpn
+    BATCH_SIZE_PER_IMAGE: 256   # batch_size_per_image
+    BBOX_REG_LOSS_TYPE: smooth_l1   # bbox_reg_loss_type
+    BBOX_REG_LOSS_WEIGHT: 1.0
+    BBOX_REG_WEIGHTS: (1.0, 1.0, 1.0, 1.0)
+    BOUNDARY_THRESH: -1         # boundary_thresh
+    CONV_DIMS: [-1]             # conv_dims
+    HEAD_NAME: StandardRPNHead    # head_name
+    IN_FEATURES: ['res4']         # in_features
+    IOU_LABELS: [0, -1, 1]        # iou_labels
+    IOU_THRESHOLDS: [0.3, 0.7]    # iou_thresholds
+    LOSS_WEIGHT: 1.0              # loss_weight
+    NMS_THRESH: 0.7               # nms_thresh
+    POSITIVE_FRACTION: 0.5        # positive_fraction
+    POST_NMS_TOPK_TEST: 1000      # post_nms_topk_test
+    POST_NMS_TOPK_TRAIN: 2000     # post_nms_topk_train
+    PRE_NMS_TOPK_TEST: 6000       # pre_nms_topk_test
+    PRE_NMS_TOPK_TRAIN: 12000     # pre_nms_topk_train
+    SMOOTH_L1_BETA: 0.0           # smooth_l1_beta
+  SEM_SEG_HEAD:                   # sem_seg_head
+    COMMON_STRIDE: 4        # common_stride
+    CONVS_DIM: 128          # convs_dim
+    IGNORE_VALUE: 255       # ignore_value
+    IN_FEATURES: ['p2', 'p3', 'p4', 'p5']   # in_features
+    LOSS_WEIGHT: 1.0        # loss_weight
+    NAME: SemSegFPNHead     # name
+    NORM: GN                # norm
+    NUM_CLASSES: 54         # num_classes
+  WEIGHTS:                  # weights
+
+OUTPUT_DIR: ./output        # output_dir
+
+SEED: -1                # seed
+
+SOLVER:                 # solver
+  AMP:                  # amp
+    ENABLED: False      # enabled
+  BASE_LR: 0.001        # base_lr
+  BASE_LR_END: 0.0      # base_lr_end
+  BIAS_LR_FACTOR: 1.0   # base_lr_factor
+  CHECKPOINT_PERIOD: 5000   # checkpoint_period
+  CLIP_GRADIENTS:       # clip_gradients
+    CLIP_TYPE: value    # clip_type
+    CLIP_VALUE: 1.0     # clip_value
+    ENABLED: False      # enabled
+    NORM_TYPE: 2.0      # norm_type
+  GAMMA: 0.1            # gamma
+  IMS_PER_BATCH: 16     # ims_per_batch
+  LR_SCHEDULER_NAME: WarmupMultiStepLR    # lr_scheduler_name
+  MAX_ITER: 40000       # max_iter            控制训练的总迭代步数（终止条件）
+  MOMENTUM: 0.9         # momentum
+  NESTEROV: False       # nesterov
+  NUM_DECAYS: 3         # num_decays
+  REFERENCE_WORLD_SIZE: 0   # reference_world_size
+  RESCALE_INTERVAL: False   # rescale_interval
+  STEPS: (30000,)           # steps                 设定学习率衰减的迭代节点（调整学习率）
+  WARMUP_FACTOR: 0.001      # warmup_factor
+  WARMUP_ITERS: 1000        # warmup_iters
+  WARMUP_METHOD: linear     # warmup_method
+  WEIGHT_DECAY: 0.0001      # weight_decay
+  WEIGHT_DECAY_BIAS: None   # weight_decay_bias
+  WEIGHT_DECAY_NORM: 0.0    # weight_decay_norm
+
+TEST:                 # test
+  AUG:                # aug
+    ENABLED: False    # enabled
+    FLIP: True        # flip
+    MAX_SIZE: 4000    # max_size
+    MIN_SIZES: (400, 500, 600, 700, 800, 900, 1000, 1100, 1200)
+  DETECTIONS_PER_IMAGE: 100   # detections_per_image
+  EVAL_PERIOD: 0              # eval_period
+  EXPECTED_RESULTS: []        # expected_results
+  KEYPOINT_OKS_SIGMAS: []     # keypoint_oks_sigmas
+  PRECISE_BN:                 # precise_bn
+    ENABLED: False            # enabled
+    NUM_ITER: 200             # num_iter

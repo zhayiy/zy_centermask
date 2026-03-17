@@ -1,0 +1,17 @@
+_BASE_: "../no/zy_Base-VoVNet-cytodark0.yaml"
+MODEL:
+#  WEIGHTS: "https://www.dropbox.com/s/q98pypf96rhtd8y/vovnet39_ese_detectron2.pth?dl=1"
+  VOVNET:
+    CONV_BODY : "V-39-eSE"
+SOLVER:
+  BASE_LR: 0.01         # 0.01
+  STEPS: (3950,5100)                       #  (210000, 250000)
+  MAX_ITER: 5650                                  # 270000
+  CHECKPOINT_PERIOD: 500              # 10000
+  IMS_PER_BATCH: 8           # 16
+  GAMMA: 0.1
+  WARMUP_ITERS: 200        # warmup_iters
+  WARMUP_FACTOR: 0.001      # warmup_factor
+#TEST:
+#  EVAL_PERIOD: 500
+OUTPUT_DIR: "output_cytodark0/V-34-eSE-BiFPN-5650-res4"

@@ -1,0 +1,32 @@
+_BASE_: "../no/zy_Base-VoVNet-yellow.yaml"
+MODEL:
+#  WEIGHTS: "https://www.dropbox.com/s/q98pypf96rhtd8y/vovnet39_ese_detectron2.pth?dl=1"
+#  WEIGHTS: "output_yellow/V-34-eSE-BiFPN-3760-GN/model_0002725.pth"
+  BACKBONE:
+    NAME: "build_fcos_vovnet_bifpn_backbone"
+  FPN:
+    NORM: "GN"
+  VOVNET:
+    NORM: "GN"  # FrozenBN  GN
+    CONV_BODY : "V-39-eSE"
+  MASKIOU_ON: false   # True
+SOLVER:
+  AMP:
+    ENABLED: true        #start=false,open amp get faster
+  BASE_LR: 0.005         # 0.005  open mask_iou xuyao lr get small  0.001
+  STEPS: (8015,10305)                       #  (210000, 250000)  # 183  # 740 # 926
+  MAX_ITER: 11450                                  # 270000  iter=iter_per_epoch*epoch  iter_per_epoch=n/ims_per_batch
+  CHECKPOINT_PERIOD: 229              # 10000
+  IMS_PER_BATCH: 4           # 16
+  GAMMA: 0.1
+  WARMUP_ITERS: 500        # warmup_iters  500 #100
+  WARMUP_FACTOR: 0.001      # warmup_factor  # 0.001 # 0.0001
+
+#  CLIP_GRADIENTS:
+#    ENABLED: True
+#    CLIP_TYPE: "value"
+#    CLIP_VALUE: 1.0
+#    NORM_TYPE: 2.0
+#TEST:
+#  EVAL_PERIOD: 500
+OUTPUT_DIR: "output_yellow_aug/V-34-eSE-BiFPN-11450-GN-0.005"
